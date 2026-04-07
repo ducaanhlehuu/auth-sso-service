@@ -1,0 +1,41 @@
+{
+  "groups": [
+    {
+      "name": "soict.security",
+      "type": "com.soict.auth.sdk.properties.SoictSecurityProperties",
+      "sourceType": "com.soict.auth.sdk.properties.SoictSecurityProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "soict.security.client-id",
+      "type": "java.lang.String",
+      "sourceType": "com.soict.auth.sdk.properties.SoictSecurityProperties",
+      "defaultValue": "blog-app"
+    },
+    {
+      "name": "soict.security.client-registration-id",
+      "type": "java.lang.String",
+      "sourceType": "com.soict.auth.sdk.properties.SoictSecurityProperties",
+      "defaultValue": "blog-app"
+    },
+    {
+      "name": "soict.security.client-secret",
+      "type": "java.lang.String",
+      "sourceType": "com.soict.auth.sdk.properties.SoictSecurityProperties",
+      "defaultValue": "blog-secret"
+    },
+    {
+      "name": "soict.security.enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "com.soict.auth.sdk.properties.SoictSecurityProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "soict.security.issuer-uri",
+      "type": "java.lang.String",
+      "sourceType": "com.soict.auth.sdk.properties.SoictSecurityProperties"
+    }
+  ],
+  "hints": []
+}

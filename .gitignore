@@ -1,0 +1,6 @@
+.m2/
+.vscode
+# Ignore Maven build output
+**/target/
+*.jar
+*.class

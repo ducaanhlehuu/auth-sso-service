@@ -1,0 +1,3 @@
+com/soict/auth/common/dto/UserDTO.class
+com/soict/auth/common/constants/AuthConstants.class
+com/soict/auth/common/error/AuthErrorCode.class

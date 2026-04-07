@@ -1,0 +1,13 @@
+com/soict/auth/server/config/PasswordEncoderConfig.class
+com/soict/auth/server/oauth/RegisteredClientSetup.class
+com/soict/auth/server/AuthServerApplication.class
+com/soict/auth/server/web/HomeController.class
+com/soict/auth/server/user/AppUserRepository.class
+com/soict/auth/server/user/AppUser.class
+com/soict/auth/server/security/AppUserDetailsService.class
+com/soict/auth/server/config/DefaultSecurityConfig.class
+com/soict/auth/server/oauth/AuthTokenCustomizer.class
+com/soict/auth/server/config/CryptoConfig.class
+com/soict/auth/server/config/AuthorizationServerConfig.class
+com/soict/auth/server/web/LoginController.class
+com/soict/auth/server/security/AuthUserDetails.class

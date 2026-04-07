@@ -1,0 +1,13 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: blog-app
+
+soict:
+  security:
+    issuer-uri: http://127.0.0.1:9000
+    client-registration-id: blog-app
+    client-id: blog-app
+    client-secret: blog-secret

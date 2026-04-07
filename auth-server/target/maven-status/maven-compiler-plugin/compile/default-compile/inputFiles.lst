@@ -1,0 +1,13 @@
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/AuthServerApplication.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/config/AuthorizationServerConfig.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/config/CryptoConfig.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/config/DefaultSecurityConfig.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/config/PasswordEncoderConfig.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/oauth/AuthTokenCustomizer.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/oauth/RegisteredClientSetup.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/security/AppUserDetailsService.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/security/AuthUserDetails.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/user/AppUser.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/user/AppUserRepository.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/web/HomeController.java
+/home/ducanh/Downloads/auth-sso/auth-server/src/main/java/com/soict/auth/server/web/LoginController.java

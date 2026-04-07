@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Auth Server</title>
+</head>
+<body>
+<h1>Auth Server</h1>
+<p th:if="${name}">Xin chào, <span th:text="${name}">user</span>.</p>
+<p><a th:href="@{/oauth2/authorize}">OAuth2 Authorization endpoint</a> (dùng từ client app).</p>
+<p><a th:href="@{/.well-known/oauth-authorization-server}">Discovery</a> ·
+   <a th:href="@{/.well-known/jwks.json}">JWKS</a></p>
+<form th:action="@{/logout}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <button type="submit">Đăng xuất</button>
+</form>
+</body>
+</html>
