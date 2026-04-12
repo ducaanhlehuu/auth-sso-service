@@ -19,10 +19,10 @@ public class AuthTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCon
 
     @Override
     /**
-     * custom việc thêm claims vào access token trước khi jwt được signed và return 
+     * custom việc thêm claims vào access token trước khi jwt được signed và return
      */
     public void customize(JwtEncodingContext context) {
-        // check access token để tránh thêm nhầm vào refresh token  
+        // check access token để tránh thêm nhầm vào refresh token
         if (!"access_token".equals(context.getTokenType().getValue())) {
             return;
         }
@@ -31,8 +31,7 @@ public class AuthTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCon
         if (!(p instanceof UserDetails user)) {
             return;
         }
-        Set<String> roles = user.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+        Set<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toCollection(HashSet::new));
         context.getClaims().claim(AuthConstants.CLAIM_ROLES, roles);
         context.getClaims().claim(AuthConstants.CLAIM_PERMISSIONS, Set.<String>of());

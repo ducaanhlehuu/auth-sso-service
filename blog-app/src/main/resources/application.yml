@@ -1,6 +1,9 @@
 server:
   port: 8081
-
+  servlet:
+    session:
+      cookie:
+        name: CLIENT_SESSIONID
 spring:
   application:
     name: blog-app
@@ -10,4 +13,9 @@ soict:
     issuer-uri: http://127.0.0.1:9000
     client-registration-id: blog-app
     client-id: blog-app
-    client-secret: blog-secret
+    client-secret: blog-secret-u-cant-know-it
+
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2.client: TRACE

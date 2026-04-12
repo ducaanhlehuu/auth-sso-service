@@ -2,29 +2,36 @@ package com.soict.auth.blogapp.web;
 
 import com.soict.auth.common.dto.UserDTO;
 import com.soict.auth.sdk.security.CurrentUser;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-@RestController
+@Controller
 public class BlogController {
 
     @GetMapping("/")
-    public Map<String, Object> home() {
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("app", "blog-app");
-        response.put("status", "running");
-        response.put("next", "Open /me to trigger SSO login redirect");
-        return response;
+    public String landing() {
+        return "landing";
     }
 
-    @GetMapping("/me")
-    public Map<String, Object> me(@CurrentUser UserDTO currentUser) {
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("message", "SSO callback success");
-        response.put("user", currentUser);
-        return response;
+    @GetMapping("/landing")
+    public String landingAlias() {
+        return "landing";
+    }
+
+    @GetMapping("/blog")
+    public String blog(@CurrentUser UserDTO currentUser, Model model) {
+        model.addAttribute("user", currentUser);
+        return "blog";
+    }
+
+    /**
+     * Endpoint "cửa vào" cho luồng OAuth2 login. Security yêu cầu authenticated() →
+     * trigger OAuth2 → sau login redirect về đây → forward /blog.
+     */
+    @GetMapping("/oauth2/redirect")
+    public String oauthRedirect() {
+        return "redirect:/blog";
     }
 }

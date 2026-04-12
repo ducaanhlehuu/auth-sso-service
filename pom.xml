@@ -15,7 +15,7 @@
         <module>auth-common</module>
         <module>auth-server</module>
         <module>auth-sdk-starter</module>
-        <module>blog-app</module>
+        <module>blog-app</module> <!-- for testing -->
     </modules>
 
     <properties>

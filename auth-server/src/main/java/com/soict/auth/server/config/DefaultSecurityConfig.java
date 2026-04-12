@@ -14,15 +14,11 @@ public class DefaultSecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/error", "/css/**", "/h2-console/**", "/actuator/**", 
-                "/oauth2/**","/.well-known/**").permitAll()
-                .anyRequest().authenticated());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/error", "/css/**", "/h2-console/**",
+                "/actuator/**", "/oauth2/**", "/.well-known/**").permitAll().anyRequest().authenticated());
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
         http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
-        http.formLogin(form -> form
-                .loginPage("/login")
-                .permitAll());
+        http.formLogin(form -> form.loginPage("/login").permitAll());
         http.logout(logout -> logout.logoutSuccessUrl("/"));
         return http.build();
     }

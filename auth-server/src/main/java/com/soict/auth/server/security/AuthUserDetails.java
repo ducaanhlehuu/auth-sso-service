@@ -18,7 +18,7 @@ public class AuthUserDetails implements UserDetails {
     private final Collection<? extends GrantedAuthority> authorities;
 
     private AuthUserDetails(String username, String password, String email, boolean enabled,
-                            Collection<? extends GrantedAuthority> authorities, String tier) {
+            Collection<? extends GrantedAuthority> authorities, String tier) {
         this.username = username;
         this.password = password;
         this.email = email;
@@ -28,16 +28,16 @@ public class AuthUserDetails implements UserDetails {
     }
 
     public static AuthUserDetails from(AppUser user) {
-        Collection<GrantedAuthority> authorities = user.getRoles().stream()
-                .map(SimpleGrantedAuthority::new)
+        Collection<GrantedAuthority> authorities = user.getRoles().stream().map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toSet());
-        return new AuthUserDetails(
-                user.getUsername(),
-                user.getPassword(),
-                user.getEmail(),
-                user.isEnabled(),
-                authorities,
-                user.getTier());
+        return new AuthUserDetails(user.getUsername(), user.getPassword(), user.getEmail(), user.isEnabled(),
+                authorities, user.getTier());
+    }
+
+    /** Used by {@link AuthUserDetailsDeserializer} to reconstruct from JSON (same package). */
+    static AuthUserDetails fromDeserialized(String username, String password, String email,
+            boolean enabled, Collection<? extends GrantedAuthority> authorities, String tier) {
+        return new AuthUserDetails(username, password, email, enabled, authorities, tier);
     }
 
     public String getEmail() {

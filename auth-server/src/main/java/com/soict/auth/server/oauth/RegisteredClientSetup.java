@@ -35,7 +35,7 @@ public class RegisteredClientSetup implements ApplicationRunner {
         }
         RegisteredClient blog = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId("blog-app")
-                .clientSecret(passwordEncoder.encode("blog-secret"))
+                .clientSecret(passwordEncoder.encode("blog-secret-u-cant-know-it"))
                 .clientName("Blog Pet Project")
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)

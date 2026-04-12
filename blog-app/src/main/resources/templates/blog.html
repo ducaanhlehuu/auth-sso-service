@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Blog App - Logged In</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1rem; }
+        .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem; }
+        .label { color: #555; display: inline-block; min-width: 110px; }
+        .actions { margin-top: 1rem; display: flex; gap: 0.75rem; }
+    </style>
+</head>
+<body>
+<h1>Blog App</h1>
+<div class="card">
+    <p><strong>Dang nhap thanh cong</strong></p>
+    <p><span class="label">Username:</span><span th:text="${user != null ? user.username : 'N/A'}">N/A</span></p>
+    <p><span class="label">Email:</span><span th:text="${user != null ? user.email : 'N/A'}">N/A</span></p>
+    <p><span class="label">Roles:</span><span th:text="${user != null ? user.roles : '[]'}">[]</span></p>
+    <div class="actions">
+        <a href="/landing">Ve landing</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Dang xuat</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
