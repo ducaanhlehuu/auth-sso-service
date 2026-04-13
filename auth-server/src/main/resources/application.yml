@@ -1,6 +1,9 @@
 server:
   port: 9000
-
+  servlet:
+    session:
+      cookie:
+        name: DA_AUTH_SERVER_SESSIONID
 spring:
   application:
     name: auth-server

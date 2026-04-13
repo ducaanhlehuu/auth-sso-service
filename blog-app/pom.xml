@@ -15,6 +15,12 @@
     <description>Basic pet blog app for SSO test</description>
 
     <dependencies>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>com.soict.auth</groupId>
             <artifactId>auth-sdk-starter</artifactId>

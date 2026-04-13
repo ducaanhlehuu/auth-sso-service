@@ -21,12 +21,30 @@ public class CookieUtils {
         return Optional.empty();
     }
 
+    /**
+     * Thêm cookie với SameSite=Lax (mặc định, an toàn cho web thông thường).
+     * Dùng header thay vì response.addCookie() vì Jakarta Servlet API không hỗ trợ SameSite.
+     */
     public static void addCookie(HttpServletResponse response, String name, String value, int maxAge) {
-        Cookie cookie = new Cookie(name, value);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true); // Prevent XSS by hiding from JavaScript
-        cookie.setMaxAge(maxAge);
-        response.addCookie(cookie);
+        addCookie(response, name, value, maxAge, false, "Lax");
+    }
+
+    /**
+     * Thêm cookie với đầy đủ tùy chọn.
+     *
+     * @param secure   true = chỉ gửi qua HTTPS (production). false = cả HTTP (dev).
+     * @param sameSite "Lax" | "Strict" | "None" (None bắt buộc secure=true + HTTPS)
+     */
+    public static void addCookie(HttpServletResponse response, String name, String value,
+                                  int maxAge, boolean secure, String sameSite) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(name).append("=").append(value);
+        sb.append("; Max-Age=").append(maxAge);
+        sb.append("; Path=/");
+        sb.append("; HttpOnly");
+        if (secure) sb.append("; Secure");
+        sb.append("; SameSite=").append(sameSite);
+        response.addHeader("Set-Cookie", sb.toString());
     }
 
     public static void deleteCookie(HttpServletRequest request, HttpServletResponse response, String name) {

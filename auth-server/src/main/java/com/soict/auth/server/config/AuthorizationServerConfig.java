@@ -27,7 +27,6 @@ import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
 import java.util.List;
 
-
 import com.soict.auth.server.oauth.OidcUserInfoMapper;
 
 @Configuration
@@ -39,16 +38,16 @@ public class AuthorizationServerConfig {
     }
 
     @Bean
-    public OAuth2AuthorizationService authorizationService(
-            JdbcTemplate jdbcTemplate,
+    public OAuth2AuthorizationService authorizationService(JdbcTemplate jdbcTemplate,
             RegisteredClientRepository registeredClientRepository) {
-        JdbcOAuth2AuthorizationService service =
-                new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
+        JdbcOAuth2AuthorizationService service = new JdbcOAuth2AuthorizationService(jdbcTemplate,
+                registeredClientRepository);
 
-        // Lấy ObjectMapper mà JdbcOAuth2AuthorizationService dùng để serialize/deserialize
+        // Lấy ObjectMapper mà JdbcOAuth2AuthorizationService dùng để
+        // serialize/deserialize
         // authentication objects, rồi đăng ký Mixin để AuthUserDetails vào allowlist.
-        JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper rowMapper =
-                new JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper(registeredClientRepository);
+        JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper rowMapper = new JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper(
+                registeredClientRepository);
 
         ObjectMapper objectMapper = new ObjectMapper();
         ClassLoader classLoader = JdbcOAuth2AuthorizationService.class.getClassLoader();
@@ -57,29 +56,24 @@ public class AuthorizationServerConfig {
         objectMapper.registerModule(new OAuth2AuthorizationServerJackson2Module());
         // Đăng ký Mixin để AuthUserDetails được nhận diện là safe type
         objectMapper.addMixIn(AuthUserDetails.class, AuthUserDetailsMixin.class);
-
         rowMapper.setObjectMapper(objectMapper);
         service.setAuthorizationRowMapper(rowMapper);
         return service;
     }
 
     @Bean
-    public OAuth2AuthorizationConsentService authorizationConsentService(
-            JdbcTemplate jdbcTemplate,
+    public OAuth2AuthorizationConsentService authorizationConsentService(JdbcTemplate jdbcTemplate,
             RegisteredClientRepository registeredClientRepository) {
         return new JdbcOAuth2AuthorizationConsentService(jdbcTemplate, registeredClientRepository);
     }
 
     @Bean
     @Order(1)
-    public SecurityFilterChain authorizationServerSecurityFilterChain(
-            HttpSecurity http,
+    public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http,
             OidcUserInfoMapper userInfoMapper) throws Exception {
         OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http);
         http.getConfigurer(OAuth2AuthorizationServerConfigurer.class)
-                .oidc(oidc -> oidc
-                        .userInfoEndpoint(userInfo -> userInfo
-                                .userInfoMapper(userInfoMapper)));
+                .oidc(oidc -> oidc.userInfoEndpoint(userInfo -> userInfo.userInfoMapper(userInfoMapper)));
 
         http.exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
                 new LoginUrlAuthenticationEntryPoint("/login"),
@@ -94,8 +88,6 @@ public class AuthorizationServerConfig {
 
     @Bean
     public AuthorizationServerSettings authorizationServerSettings() {
-        return AuthorizationServerSettings.builder()
-                .issuer("http://127.0.0.1:9000")
-                .build();
+        return AuthorizationServerSettings.builder().issuer("http://127.0.0.1:9000").build();
     }
 }

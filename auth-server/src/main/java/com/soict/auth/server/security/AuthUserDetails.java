@@ -34,9 +34,12 @@ public class AuthUserDetails implements UserDetails {
                 authorities, user.getTier());
     }
 
-    /** Used by {@link AuthUserDetailsDeserializer} to reconstruct from JSON (same package). */
-    static AuthUserDetails fromDeserialized(String username, String password, String email,
-            boolean enabled, Collection<? extends GrantedAuthority> authorities, String tier) {
+    /**
+     * Used by {@link AuthUserDetailsDeserializer} to reconstruct from JSON (same
+     * package).
+     */
+    static AuthUserDetails fromDeserialized(String username, String password, String email, boolean enabled,
+            Collection<? extends GrantedAuthority> authorities, String tier) {
         return new AuthUserDetails(username, password, email, enabled, authorities, tier);
     }
 

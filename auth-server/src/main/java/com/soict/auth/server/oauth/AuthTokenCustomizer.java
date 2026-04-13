@@ -34,7 +34,7 @@ public class AuthTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCon
         Set<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toCollection(HashSet::new));
         context.getClaims().claim(AuthConstants.CLAIM_ROLES, roles);
-        context.getClaims().claim(AuthConstants.CLAIM_PERMISSIONS, Set.<String>of());
+        context.getClaims().claim(AuthConstants.CLAIM_PERMISSIONS, new HashSet<>());
         if (user instanceof AuthUserDetails aud) {
             context.getClaims().claim("email", aud.getEmail());
             context.getClaims().claim("tier", aud.getTier());
