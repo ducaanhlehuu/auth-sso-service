@@ -1,6 +1,6 @@
 META-INF/spring-configuration-metadata.json
 com/soict/auth/sdk/properties/SoictSecurityProperties.class
-com/soict/auth/sdk/config/SoictWebMvcConfigurer.class
 com/soict/auth/sdk/security/CurrentUser.class
-com/soict/auth/sdk/security/UserDtoMapper.class
 com/soict/auth/sdk/security/CurrentUserArgumentResolver.class
+com/soict/auth/sdk/config/SoictWebMvcConfigurer.class
+com/soict/auth/sdk/security/UserDtoMapper.class

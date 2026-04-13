@@ -52,6 +52,7 @@ public class OAuth2TokenCookieSuccessHandler implements AuthenticationSuccessHan
 
         // Set cookie — CookieUtils.addCookie() dùng header để support SameSite=Lax
         // Không dùng Secure=true vì local dev chạy HTTP
+
         CookieUtils.addCookie(response, AuthConstants.ACCESS_TOKEN_COOKIE_NAME, accessToken,
                 AuthConstants.ACCESS_TOKEN_MAX_AGE);
         if (refreshToken != null) {
@@ -64,6 +65,7 @@ public class OAuth2TokenCookieSuccessHandler implements AuthenticationSuccessHan
         // (CookieBearerTokenResolver)
         var session = request.getSession(false); // null nếu không có session
         if (session != null) {
+            log.info("auto invalidate session");
             session.invalidate();
         }
 

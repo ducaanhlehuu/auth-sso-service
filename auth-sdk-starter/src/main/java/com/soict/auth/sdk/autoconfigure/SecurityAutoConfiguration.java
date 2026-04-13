@@ -4,9 +4,9 @@ import com.soict.auth.common.constants.AuthConstants;
 import com.soict.auth.sdk.config.SoictWebMvcConfigurer;
 import com.soict.auth.sdk.properties.SoictSecurityProperties;
 import com.soict.auth.sdk.security.CookieBearerTokenResolver;
+import com.soict.auth.sdk.security.OAuth2RevocationLogoutHandler;
 import com.soict.auth.sdk.security.OAuth2TokenCookieSuccessHandler;
-import com.soict.auth.sdk.security.CookieBearerTokenResolver;
-import com.soict.auth.sdk.security.OAuth2TokenCookieSuccessHandler;
+import com.soict.auth.sdk.security.TokenRefreshFilter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -32,9 +32,10 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoders;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -51,11 +52,15 @@ public class SecurityAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public ClientRegistrationRepository clientRegistrationRepository(SoictSecurityProperties props) {
-        ClientRegistration registration = ClientRegistrations.fromIssuerLocation(props.getIssuerUri())
-                .registrationId(props.getClientRegistrationId()).clientId(props.getClientId())
+        ClientRegistration registration = ClientRegistrations
+                .fromIssuerLocation(props.getIssuerUri())
+                .registrationId(props.getClientRegistrationId())
+                .clientId(props.getClientId())
                 .clientSecret(props.getClientSecret())
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-                .redirectUri("{baseUrl}/login/oauth2/code/{registrationId}").scope("openid", "profile", "read").build();
+                .redirectUri("{baseUrl}/login/oauth2/code/{registrationId}")
+                .scope("openid", "profile", "read")
+                .build();
         return new InMemoryClientRegistrationRepository(registration);
     }
 
@@ -71,6 +76,9 @@ public class SecurityAutoConfiguration {
         return JwtDecoders.fromIssuerLocation(props.getIssuerUri());
     }
 
+    /**
+     * Đọc roles từ JWT claim "roles" và thêm vào authorities.
+     */
     @Bean
     @ConditionalOnMissingBean(JwtAuthenticationConverter.class)
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
@@ -92,17 +100,11 @@ public class SecurityAutoConfiguration {
         return converter;
     }
 
-    /**
-     * Khai báo explicit @Bean thay vì @Component vì auth-sdk-starter là library
-     * JAR.
-     * 
-     * @Component trong library không được component-scan bởi host app (blog-app).
-     *            Chỉ các @Bean trong @AutoConfiguration mới được Spring Boot load.
-     */
+
     @Bean
     @ConditionalOnMissingBean
     public OAuth2TokenCookieSuccessHandler oAuth2TokenCookieSuccessHandler(
-            org.springframework.security.oauth2.client.OAuth2AuthorizedClientService authorizedClientService) {
+            OAuth2AuthorizedClientService authorizedClientService) {
         return new OAuth2TokenCookieSuccessHandler(authorizedClientService);
     }
 
@@ -112,39 +114,76 @@ public class SecurityAutoConfiguration {
         return new CookieBearerTokenResolver();
     }
 
+    /** RestTemplate dùng riêng cho SDK, tránh xung đột với bean của host app. */
+    @Bean("sdkRestTemplate")
+    @ConditionalOnMissingBean(name = "sdkRestTemplate")
+    public RestTemplate sdkRestTemplate() {
+        return new RestTemplate();
+    }
+
+    /**
+     * Phase 3 — auto refresh access token trước mỗi request.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public TokenRefreshFilter tokenRefreshFilter(SoictSecurityProperties props,
+                                                  RestTemplate sdkRestTemplate) {
+        return new TokenRefreshFilter(props, sdkRestTemplate);
+    }
+
+    /**
+     * Phase 4 — revoke refresh_token trên auth-server + xóa cookie khi logout.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public OAuth2RevocationLogoutHandler oAuth2RevocationLogoutHandler(
+            SoictSecurityProperties props, RestTemplate sdkRestTemplate) {
+        return new OAuth2RevocationLogoutHandler(props, sdkRestTemplate);
+    }
+
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE + 10)
-    public SecurityFilterChain soictSecurityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder,
-            JwtAuthenticationConverter jwtAuthenticationConverter, OAuth2TokenCookieSuccessHandler successHandler,
-            CookieBearerTokenResolver cookieBearerTokenResolver) throws Exception {
+    public SecurityFilterChain soictSecurityFilterChain(
+            HttpSecurity http,
+            JwtDecoder jwtDecoder,
+            JwtAuthenticationConverter jwtAuthenticationConverter,
+            OAuth2TokenCookieSuccessHandler successHandler,
+            CookieBearerTokenResolver cookieBearerTokenResolver,
+            TokenRefreshFilter tokenRefreshFilter,
+            OAuth2RevocationLogoutHandler revocationLogoutHandler) throws Exception {
 
         http.csrf(Customizer.withDefaults());
 
-        // -----------------------------------------------------------------------
-        // Session strategy:
-        // - OAuth2 login flow tạm thời cần session để lưu 'state' parameter
-        // - Sau khi login xong, OAuth2TokenCookieSuccessHandler invalidate session
-        // - Các request tiếp theo: oauth2ResourceServer đọc JWT từ cookie →
-        // BearerTokenAuthenticationFilter không tạo session mới
-        // - IF_REQUIRED = chỉ tạo session khi cần (OAuth2 flow), không tạo cho JWT auth
-        // -----------------------------------------------------------------------
-        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED));
+        // OAuth2 login flow cần session tạm để lưu state parameter.
+        // Sau login, successHandler invalidate session → stateless.
+        // IF_REQUIRED: tạo session khi cần (OAuth2 flow), không tạo cho JWT auth.
+        http.sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED));
 
-        // Disable ?continue parameter để tránh lỗi redirect loop với OAuth2 callback
-        // HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
-        // requestCache.setMatchingRequestParameterName(null);
-        // http.requestCache(cache -> cache.requestCache(requestCache));
+        // Chỉ /oauth2/redirect mới bắt buộc authenticated (trigger login).
+        // Mọi trang khác: permitAll — người dùng tự chọn khi nào login.
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(new AntPathRequestMatcher("/oauth2/redirect")).authenticated()
+                .anyRequest().permitAll());
 
-        http.authorizeHttpRequests(auth -> auth.requestMatchers(new AntPathRequestMatcher("/oauth2/redirect"))
-                .authenticated().anyRequest().permitAll());
-
-        // OAuth2 Login flow: dùng successHandler để set cookie + invalidate session
         http.oauth2Login(oauth2 -> oauth2.successHandler(successHandler));
+        http.addFilterBefore(tokenRefreshFilter, BearerTokenAuthenticationFilter.class);
 
-        // Resource Server: đọc JWT từ cookie (CookieBearerTokenResolver) hoặc
-        // Authorization header
-        http.oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(cookieBearerTokenResolver)
-                .jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(jwtAuthenticationConverter)));
+        // Logout: revoke token + xóa cookie
+        // POST /logout  (Spring Security mặc định)
+        http.logout(logout -> logout
+                .logoutUrl("/logout")
+                .addLogoutHandler(revocationLogoutHandler)
+                .logoutSuccessUrl("/")
+                .deleteCookies()          // Spring không biết cookie tên gì, handler tự xóa
+                .invalidateHttpSession(true));
+
+        // Resource Server: đọc JWT từ cookie hoặc Authorization header
+        http.oauth2ResourceServer(oauth2 -> oauth2
+                .bearerTokenResolver(cookieBearerTokenResolver)
+                .jwt(jwt -> jwt
+                        .decoder(jwtDecoder)
+                        .jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
         return http.build();
     }

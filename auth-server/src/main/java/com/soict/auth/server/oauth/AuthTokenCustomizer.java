@@ -5,6 +5,7 @@ import com.soict.auth.server.security.AuthUserDetails;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
@@ -23,7 +24,7 @@ public class AuthTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCon
      */
     public void customize(JwtEncodingContext context) {
         // check access token để tránh thêm nhầm vào refresh token
-        if (!"access_token".equals(context.getTokenType().getValue())) {
+        if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
             return;
         }
         Authentication principal = context.getPrincipal();
