@@ -11,7 +11,12 @@
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/security/AuthUserDetails.java
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/security/AuthUserDetailsDeserializer.java
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/security/AuthUserDetailsMixin.java
+/home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/security/CustomOAuth2UserService.java
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/user/AppUser.java
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/user/AppUserRepository.java
+/home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/user/AppUserService.java
+/home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/user/AppUserServiceImpl.java
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/web/HomeController.java
 /home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/web/LoginController.java
+/home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/web/RegisterController.java
+/home/ducanh/Documents/auth-sso/auth-server/src/main/java/com/soict/auth/server/web/advice/GlobalExceptionHandler.java

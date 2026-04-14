@@ -10,6 +10,8 @@
         input { width: 100%; padding: 0.5rem; box-sizing: border-box; margin-top: 0.25rem; }
         button { margin-top: 1.25rem; padding: 0.5rem 1rem; width: 100%; cursor: pointer; }
         .error { color: #b00020; margin-top: 0.75rem; }
+        .oauth2-btn { display: block; width: 100%; padding: 0.5rem 1rem; text-align: center; background-color: #db4437; color: white; text-decoration: none; border-radius: 4px; box-sizing: border-box; font-weight: bold;}
+        .oauth2-btn:hover { background-color: #c23321; }
 </style>
 </head>
 <body>
@@ -25,6 +27,18 @@
     </label>
     <button type="submit">Login</button>
 </form>
+
+<div style="text-align: center; margin: 15px 0; color: #666;">OR</div>
+
+<a th:href="@{/oauth2/authorization/google}" class="oauth2-btn">
+    Log in with Google
+</a>
+
+<div class="links" style="margin-top: 15px; text-align: center; font-size: 14px;">
+    Don't have an account? <a th:href="@{/register}">Register here</a>
+</div>
+
 <p th:if="${param.error}" class="error">Invalid username or password.</p>
+<p th:if="${param.registered}" style="color: green; margin-top: 0.75rem;">Registration successful! Please log in.</p>
 </body>
 </html>

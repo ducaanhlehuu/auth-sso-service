@@ -5,6 +5,7 @@
 /home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/CookieOverrideRequest.java
 /home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/CurrentUser.java
 /home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/CurrentUserArgumentResolver.java
+/home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/OAuth2RevocationLogoutHandler.java
 /home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/OAuth2TokenCookieSuccessHandler.java
 /home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/TokenRefreshFilter.java
 /home/ducanh/Documents/auth-sso/auth-sdk-starter/src/main/java/com/soict/auth/sdk/security/UserDtoMapper.java

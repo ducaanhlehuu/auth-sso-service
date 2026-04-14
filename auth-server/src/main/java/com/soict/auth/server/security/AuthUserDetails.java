@@ -4,11 +4,15 @@ import com.soict.auth.server.user.AppUser;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import java.util.Collection;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class AuthUserDetails implements UserDetails {
+public class AuthUserDetails implements UserDetails, OAuth2User {
 
     private final String username;
     private final String password;
@@ -16,6 +20,7 @@ public class AuthUserDetails implements UserDetails {
     private final boolean enabled;
     private final String tier;
     private final Collection<? extends GrantedAuthority> authorities;
+    private Map<String, Object> attributes;
 
     private AuthUserDetails(String username, String password, String email, boolean enabled,
             Collection<? extends GrantedAuthority> authorities, String tier) {
@@ -25,6 +30,10 @@ public class AuthUserDetails implements UserDetails {
         this.enabled = enabled;
         this.tier = tier;
         this.authorities = authorities;
+    }
+
+    public void setAttributes(Map<String, Object> attributes) {
+        this.attributes = attributes;
     }
 
     public static AuthUserDetails from(AppUser user) {
@@ -68,6 +77,19 @@ public class AuthUserDetails implements UserDetails {
     }
 
     @Override
+    public Map<String, Object> getAttributes() {
+        if (this.attributes == null) {
+            return new HashMap<>();
+        }
+        return this.attributes;
+    }
+
+    @Override
+    public String getName() {
+        return this.username;
+    }
+
+    @Override
     public boolean isAccountNonLocked() {
         return true;
     }
@@ -84,5 +106,18 @@ public class AuthUserDetails implements UserDetails {
 
     public String getTier() {
         return tier;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        AuthUserDetails that = (AuthUserDetails) o;
+        return Objects.equals(username, that.username);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(username);
     }
 }

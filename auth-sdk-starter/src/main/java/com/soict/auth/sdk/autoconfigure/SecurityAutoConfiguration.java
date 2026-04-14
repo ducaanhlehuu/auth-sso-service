@@ -6,6 +6,8 @@ import com.soict.auth.sdk.properties.SoictSecurityProperties;
 import com.soict.auth.sdk.security.CookieBearerTokenResolver;
 import com.soict.auth.sdk.security.OAuth2RevocationLogoutHandler;
 import com.soict.auth.sdk.security.OAuth2TokenCookieSuccessHandler;
+import jakarta.servlet.http.Cookie;
+import com.soict.auth.sdk.util.CookieUtils;
 import com.soict.auth.sdk.security.TokenRefreshFilter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -34,9 +36,13 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -142,6 +148,21 @@ public class SecurityAutoConfiguration {
     }
 
     @Bean
+    public LogoutSuccessHandler oidcLogoutSuccessHandler(SoictSecurityProperties properties) {
+        return (request, response, authentication) -> {
+            String idTokenHint = CookieUtils.getCookie(request, "id_token")
+                    .map(Cookie::getValue).orElse("");
+            
+            String idpLogoutUrl = properties.getIssuerUri() + "/connect/logout";
+            if (!idTokenHint.isEmpty()) {
+                String baseUrl = ServletUriComponentsBuilder.fromContextPath(request).build().toUriString() + "/";
+                idpLogoutUrl += "?id_token_hint=" + idTokenHint + "&post_logout_redirect_uri=" + URLEncoder.encode(baseUrl, StandardCharsets.UTF_8);
+            }
+            response.sendRedirect(idpLogoutUrl);
+        };
+    }
+
+    @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE + 10)
     public SecurityFilterChain soictSecurityFilterChain(
             HttpSecurity http,
@@ -150,9 +171,10 @@ public class SecurityAutoConfiguration {
             OAuth2TokenCookieSuccessHandler successHandler,
             CookieBearerTokenResolver cookieBearerTokenResolver,
             TokenRefreshFilter tokenRefreshFilter,
-            OAuth2RevocationLogoutHandler revocationLogoutHandler) throws Exception {
+            OAuth2RevocationLogoutHandler revocationLogoutHandler,
+            SoictSecurityProperties properties) throws Exception {
 
-        http.csrf(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.disable());
 
         // OAuth2 login flow cần session tạm để lưu state parameter.
         // Sau login, successHandler invalidate session → stateless.
@@ -169,13 +191,11 @@ public class SecurityAutoConfiguration {
         http.oauth2Login(oauth2 -> oauth2.successHandler(successHandler));
         http.addFilterBefore(tokenRefreshFilter, BearerTokenAuthenticationFilter.class);
 
-        // Logout: revoke token + xóa cookie
-        // POST /logout  (Spring Security mặc định)
         http.logout(logout -> logout
                 .logoutUrl("/logout")
                 .addLogoutHandler(revocationLogoutHandler)
-                .logoutSuccessUrl("/")
-                .deleteCookies()          // Spring không biết cookie tên gì, handler tự xóa
+                .logoutSuccessHandler(oidcLogoutSuccessHandler(properties))
+                .deleteCookies(AuthConstants.ACCESS_TOKEN_COOKIE_NAME, AuthConstants.REFRESH_TOKEN_COOKIE_NAME, "id_token")
                 .invalidateHttpSession(true));
 
         // Resource Server: đọc JWT từ cookie hoặc Authorization header

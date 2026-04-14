@@ -17,5 +17,6 @@ soict:
 
 logging:
   level:
-    org.springframework.security: TRACE
-    org.springframework.security.oauth2.client: TRACE
+    com.soict: DEBUG
+    org.springframework.security: DEBUG
+    # org.springframework.security.oauth2.client: TRACE

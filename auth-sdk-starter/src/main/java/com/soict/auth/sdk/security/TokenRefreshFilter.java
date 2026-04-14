@@ -52,12 +52,12 @@ public class TokenRefreshFilter extends OncePerRequestFilter {
         Optional<Cookie> refreshCookie = CookieUtils.getCookie(request, AuthConstants.REFRESH_TOKEN_COOKIE_NAME);
         boolean needRefresh = (accessCookie.isEmpty() || isExpired(accessCookie.get().getValue()))
                 && refreshCookie.isPresent();
-        log.info("Need refresh: {}", needRefresh);
+        // log.info("Need refresh: {}", needRefresh);
         if (needRefresh) {
             try {
                 Map<String, Object> tokenResponse = callRefreshEndpoint(refreshCookie.get().getValue());
 
-                log.info("Token refreshed successfully: {}", tokenResponse);
+                // log.info("Token refreshed successfully: {}", tokenResponse);
 
                 String newAccessToken  = (String) tokenResponse.get("access_token");
                 String newRefreshToken = (String) tokenResponse.get("refresh_token");

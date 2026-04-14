@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Component;
 
 import com.soict.auth.common.constants.AuthConstants;
@@ -58,6 +59,11 @@ public class OAuth2TokenCookieSuccessHandler implements AuthenticationSuccessHan
         if (refreshToken != null) {
             CookieUtils.addCookie(response, AuthConstants.REFRESH_TOKEN_COOKIE_NAME, refreshToken,
                     AuthConstants.REFRESH_TOKEN_MAX_AGE);
+        }
+
+        if (authentication.getPrincipal() instanceof OidcUser oidcUser) {
+            String idTokenValue = oidcUser.getIdToken().getTokenValue();
+            CookieUtils.addCookie(response, "id_token", idTokenValue, AuthConstants.REFRESH_TOKEN_MAX_AGE);
         }
 
         // Xóa session → stateless hoàn toàn sau bước này
